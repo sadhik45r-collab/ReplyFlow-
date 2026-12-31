@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1b">
+<title>ReplyFlow — NEXORA</title>
+<style>
+:root{--bg:#090d1b;--panel:#111a2d;--line:#263653;--text:#f4f7ff;--muted:#98a8c4;--cyan:#55e2f5;--blue:#6476ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:700}
+.primary{background:linear-gradient(110deg,var(--blue),#00bfdc);color:white}
+.secondary{background:#202c46;color:white}
+header{height:72px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090d1bf2;z-index:5}
+.brand{font-size:22px;font-weight:900;color:var(--cyan)}
+.brand span{color:white}
+.small{font-size:12px;color:var(--muted);margin-top:3px}
+.layout{display:grid;grid-template-columns:225px 1fr;min-height:calc(100vh - 72px)}
+aside{padding:25px 15px;border-right:1px solid var(--line)}
+.nav{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;color:#aebbd2}
+.nav.active,.nav:hover{background:#1a2944;color:var(--cyan)}
+main{padding:35px;max-width:1200px;width:100%;margin:auto}
+h1{font-size:32px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 18px}
+p{color:var(--muted);line-height:1.6}
+.panel{background:var(--panel);border:1px solid var(--line);padding:23px;border-radius:17px;margin:22px 0}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+label{display:block;font-size:13px;color:#bdcbe0;margin:17px 0 8px}
+input,textarea,select{width:100%;padding:14px;background:#091226;border:1px solid #344665;color:white;border-radius:10px;outline:none}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+.tones{display:flex;gap:8px;flex-wrap:wrap}
+.tone{background:#202c46;color:#c8d5ea}
+.tone.active{background:#087e99;color:white}
+.result{min-height:160px;white-space:pre-wrap;line-height:1.7;color:#eaf4ff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#17243d;padding:18px;border-radius:13px}
+.stat strong{font-size:26px;display:block;color:var(--cyan)}
+.stat span{font-size:12px;color:var(--muted)}
+.history-row{border-bottom:1px solid var(--line);padding:14px 0}
+.history-row:last-child{border:0}
+.history-row p{margin:5px 0;font-size:13px}
+.hidden{display:none!important}
+#authScreen{position:fixed;inset:0;background:#090d1b;z-index:10;display:grid;place-items:center;padding:20px}
+.authbox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
+.authbox h1{font-size:25px}
+.authbox button{width:100%;margin-top:14px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.badge{font-size:11px;background:#19334a;color:var(--cyan);padding:6px 9px;border-radius:20px}
+footer{text-align:center;color:#71819f;padding:25px;font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;gap:5px;padding:10px;border-right:0;border-bottom:1px solid var(--line)}.nav{white-space:nowrap;width:auto;margin:0}main{padding:20px 14px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}h1{font-size:27px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="brand">NEXORA <span>/ ReplyFlow</span></div>
+  <div class="small">Technology made simple.</div>
+ </div>
+ <div class="top-actions">
+  <span class="badge">PERSONAL WORKSPACE</span>
+  <button class="secondary" onclick="logout()">Logout</button>
+ </div>
+</header>
+
+<div id="authScreen">
+ <div class="authbox">
+  <div class="brand">NEXORA</div>
+  <h1 id="authHeading">Welcome to ReplyFlow</h1>
+  <p id="authText">Sign in to open your workspace.</p>
+  <div id="nameField" class="hidden">
+   <label>Your name</label>
+   <input id="authName" placeholder="Your name">
+  </div>
+  <label>Email address</label>
+  <input id="authEmail" type="email" placeholder="you@example.com">
+  <label>Password</label>
+  <input id="authPassword" type="password" placeholder="Enter password">
+  <button class="primary" onclick="authAction()" id="authButton">Sign in</button>
+  <p style="text-align:center">
+   <a href="#" style="color:var(--cyan)" onclick="switchAuth(event)">Create an account / Sign in</a>
+  </p>
+  <p class="small">Demo mode: account details are stored only in this browser.</p>
+  <p id="authError" style="color:#ff9292"></p>
+ </div>
+</div>
+
+<div class="layout">
+ <aside>
+  <button class="nav active" onclick="showPage('home',this)">⌂ Dashboard</button>
+  <button class="nav" onclick="showPage('historyPage',this)">◷ History</button>
+  <button class="nav" onclick="showPage('aboutPage',this)">ⓘ About</button>
+ </aside>
+
+ <main>
+  <section id="home">
+   <h1 id="welcome">Welcome back!</h1>
+   <p>Your smart workspace for better customer communication.</p>
+
+   <div class="stats">
+    <div class="stat"><strong id="totalCount">0</strong><span>Replies created</span></div>
+    <div class="stat"><strong id="savedCount">0</strong><span>Saved replies</span></div>
+    <div class="stat"><strong>3</strong><span>Writing tones</span></div>
+   </div>
+
+   <div class="grid">
+    <div class="panel">
+     <h2>Create a customer reply</h2>
+     <label>Customer's message</label>
+     <textarea id="customer" placeholder="Example: My order has not arrived yet. Can you please check?"></textarea>
+
+     <label>Writing tone</label>
+     <div class="tones">
+      <button class="tone active" onclick="chooseTone('Friendly',this)">Friendly</button>
+      <button class="tone" onclick="chooseTone('Professional',this)">Professional</button>
+      <button class="tone" onclick="chooseTone('Short',this)">Short</button>
+     </div>
+
+     <label>Business name (optional)</label>
+     <input id="business" placeholder="Your business name">
+
+     <button class="primary" style="width:100%;margin-top:20px" onclick="generate()">✦ Generate reply</button>
+     <p class="small">Review the reply before sending it to a customer.</p>
+    </div>
+
+    <div class="panel">
+     <h2>Your generated reply</h2>
+     <div id="result" class="result">Your reply will appear here.</div>
+     <button class="primary" onclick="copyReply()">Copy reply</button>
+     <button class="secondary" onclick="saveReply()">Save</button>
+     <button class="secondary" onclick="generate()">Regenerate</button>
+     <p id="message" class="small"></p>
+    </div>
+   </div>
+  </section>
+
+  <section id="historyPage" class="hidden">
+   <h1>Reply history</h1>
+   <p>Your previously saved customer replies.</p>
+   <input id="searchHistory" placeholder="Search saved replies..." oninput="renderHistory()">
+   <div class="panel">
+    <div id="historyList">No saved replies yet.</div>
+    <button class="secondary" onclick="clearHistory()">Clear history</button>
+   </div>
+  </section>
+
+  <section id="aboutPage" class="hidden">
+   <h1>About ReplyFlow</h1>
+   <div class="panel">
+    <div class="brand">NEXORA</div>
+    <h2>Technology made simple.</h2>
+    <p>ReplyFlow helps small businesses prepare clear, polite and professional customer responses.</p>
+    <p><b>Features</b></p>
+    <p>• Three writing tones<br>• Quick reply generation<br>• Copy and save<br>• Searchable reply history<br>• Mobile-friendly workspace</p>
+    <p class="small">This version uses built-in reply templates. It does not connect to an AI service.</p>
+   </div>
+  </section>
+ </main>
+</div>
+
+<footer>© 2026 NEXORA · ReplyFlow. All rights reserved.</footer>
+
+<script>
+let tone="Friendly";
+let currentReply="";
+let signupMode=false;
+let user="";
+
+const $=id=>document.getElementById(id);
+const accountKey="replyflow_demo_accounts";
+const historyKey="replyflow_history";
+
+function switchAuth(e){
+ e.preventDefault();
+ signupMode=!signupMode;
+ $("authHeading").textContent=signupMode?"Create your account":"Welcome to ReplyFlow";
+ $("authText").textContent=signupMode?"Create a local demo account.":"Sign in to open your workspace.";
+ $("authButton").textContent=signupMode?"Create account":"Sign in";
+ $("nameField").classList.toggle("hidden",!signupMode);
+ $("authError").textContent="";
+}
+
+function authAction(){
+ const email=$("authEmail").value.trim().toLowerCase();
+ const pass=$("authPassword").value;
+ const name=$("authName").value.trim();
+ if(!email||!pass){$("authError").textContent="Enter your email and password.";return}
+ if(pass.length<6){$("authError").textContent="Password must be at least 6 characters.";return}
+ let accounts=JSON.parse(localStorage.getItem(accountKey)||"{}");
+ if(signupMode){
+  if(!name){$("authError").textContent="Enter your name.";return}
+  if(accounts[email]){$("authError").textContent="Account already exists. Please sign in.";return}
+  accounts[email]={password:pass,name:name};
+  localStorage.setItem(accountKey,JSON.stringify(accounts));
+ }else{
+  if(!accounts[email]||accounts[email].password!==pass){
+   $("authError").textContent="Account not found or password incorrect. Create a demo account first.";
+   return;
+  }
+ }
+ user=email;
+ localStorage.setItem("replyflow_current_user",email);
+ $("authScreen").classList.add("hidden");
+ $("welcome").textContent="Welcome back, "+(accounts[email]?.name||"there")+"!";
+ updateStats();
+}
+
+function logout(){
+ localStorage.removeItem("replyflow_current_user");
+ $("authScreen").classList.remove("hidden");
+}
+
+function chooseTone(value,button){
+ tone=value;
+ document.querySelectorAll(".tone").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function generate(){
+ const msg=$("customer").value.trim();
+ const business=$("business").value.trim();
+ if(!msg){$("message").textContent="Please enter the customer's message first.";return}
+ const text=msg.toLowerCase();
+ let body;
+ if(/refund|money back|return/.test(text)){
+  body="Thank you for contacting us about your refund. We understand your concern and will review the request and update you on the next steps.";
+ }else if(/late|delay|arrived|delivery|order/.test(text)){
+  body="Thank you for letting us know. We're sorry for the inconvenience. We'll check the order details and help you with an update as soon as possible.";
+ }else if(/price|cost|discount|offer/.test(text)){
+  body="Thank you for your interest. We'd be happy to help you with the pricing details and available offers.";
+ }else if(/problem|issue|not working|error/.test(text)){
+  body="We're sorry you're experiencing this issue. Thank you for bringing it to our attention. We'll do our best to help you resolve it.";
+ }else if(/thank/.test(text)){
+  body="You're very welcome! Thank you for choosing us. We appreciate your support.";
+ }else{
+  body="Thank you for reaching out to us. We appreciate your message and would be happy to help. Please share any additional details we may need.";
+ }
+ if(tone==="Friendly"){
+  currentReply="Hi there! 👋\n\n"+body+"\n\nThanks for choosing us! 😊";
+ }else if(tone==="Professional"){
+  currentReply="Hello,\n\n"+body+"\n\nThank you for your patience and understanding.\n\nBest regards,"+(business?"\n"+business:"\nCustomer Support Team");
+ }else{
+  currentReply="Hello! Thanks for reaching out. "+body+" We appreciate your patience.";
+ }
+ $("result").textContent=currentReply;
+ $("message").textContent="Reply generated. Please review before sending.";
+}
+
+function getHistory(){
+ const all=JSON.parse(localStorage.getItem(historyKey)||"{}");
+ return all[user]||[];
+}
+function setHistory(list){
+ const all=JSON.parse(localStorage.getItem(historyKey)||"{}");
+ all[user]=list;
+ localStorage.setItem(historyKey,JSON.stringify(all));
+}
+function saveReply(){
+ if(!currentReply){$("message").textContent="Generate a reply first.";return}
+ const list=getHistory();
+ list.unshift({text:currentReply,date:new Date().toLocaleString(),tone:tone});
+ setHistory(list.slice(0,100));
+ $("message").textContent="Reply saved!";
+ updateStats();
+}
+async function copyReply(){
+ if(!currentReply){$("message").textContent="Generate a reply first.";return}
+ try{
+  await navigator.clipboard.writeText(currentReply);
+  $("message").textContent="Copied successfully!";
+ }catch(e){
+  $("message").textContent="Select the reply text and copy it.";
+ }
+}
+function renderHistory(){
+ const q=($("searchHistory").value||"").toLowerCase();
+ const list=getHistory().filter(x=>x.text.toLowerCase().includes(q));
+ $("historyList").innerHTML=list.length?list.map((x,i)=>
+  `<div class="history-row"><b>${escapeHTML(x.tone)}</b><p>${escapeHTML(x.text)}</p><span class="small">${escapeHTML(x.date)}</span><br><button class="secondary" onclick="useSaved(${i})">Use reply</button></div>`
+ ).join(""):"No matching saved replies.";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function useSaved(index){
+ const list=getHistory();
+ const item=list.filter(x=>x.text.toLowerCase().includes(($("searchHistory").value||"").toLowerCase()))[index];
+ if(item){currentReply=item.text;$("result").textContent=currentReply;showPage("home",document.querySelector(".nav"));}
+}
+function clearHistory(){
+ if(confirm("Clear all saved replies?")){
+  setHistory([]);
+  renderHistory();
+  updateStats();
+ }
+}
+function updateStats(){
+ const count=getHistory().length;
+ $("totalCount").textContent=count;
+ $("savedCount").textContent=count;
+}
+function showPage(id,button){
+ ["home","historyPage","aboutPage"].forEach(p=>$(p).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(id==="historyPage")renderHistory();
+}
+function clearAll(){
+ $("customer").value="";
+ $("result").textContent="Your reply will appear here.";
+ currentReply="";
+ $("message").textContent="";
+}
+(function init(){
+ const saved=localStorage.getItem("replyflow_current_user");
+ if(saved){
+  const accounts=JSON.parse(localStorage.getItem(accountKey)||"{}");
+  if(accounts[saved]){
+   user=saved;
+   $("authScreen").classList.add("hidden");
+   $("welcome").textContent="Welcome back, "+accounts[saved].name+"!";
+   updateStats();
+  }
+ }
+})();
+</script>
+</body>
+</html>
